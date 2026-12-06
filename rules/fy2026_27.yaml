@@ -1,0 +1,14 @@
+# Capital-gains rules for listed equity, FY 2026-27.
+# Values below came from secondary sources (Dec 2026). CONFIRM each one on
+# incometax.gov.in before you rely on it, then update verified_on.
+financial_year: "2026-27"
+verified_on: "2026-12-06 (secondary sources; confirm on incometax.gov.in)"
+holding_months: 12          # long-term only if held MORE than this many months
+stcg_rate: 0.20             # short-term gains on listed equity
+ltcg_rate: 0.125            # long-term gains above the exemption
+ltcg_exemption: 125000      # per financial year, INR
+cess_rate: 0.04             # health & education cess; applied only if include_cess
+include_cess: false
+notes:
+  - Surcharge, STT, brokerage, grandfathering (pre-31-Jan-2018 lots) are NOT modelled.
+  - Budget 2027 (Feb 2027) may change these numbers. Update this file, not the code.
