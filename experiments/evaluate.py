@@ -30,6 +30,7 @@ def run(idx, budget):
     done = [r for r in csv.DictReader(open(out))] if out.exists() else []
     start = sum(int(r["positions"]) == n for r in done)
     new = not out.exists()
+    seed = start - 1
     t_start = time.time()
     with open(out, "a", newline="") as f:
         w = csv.writer(f)

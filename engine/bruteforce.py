@@ -17,7 +17,7 @@ class Solution:
 
 
 def brute_force(positions, W, sale_date, profile, rules, max_states=2_000_000,
-                excluded=frozenset(), max_positions=None):
+                excluded=frozenset(), max_positions=None, max_overshoot=None):
     top = lambda p: 0 if p.key in excluded else p.total_qty
     states = prod(top(p) + 1 for p in positions)
     if states > max_states:
@@ -34,13 +34,14 @@ def brute_force(positions, W, sale_date, profile, rules, max_states=2_000_000,
                     st += c.gain
             row.append((x * p.price, st, lt))
         tables.append(row)
+    cap = max_overshoot if max_overshoot is not None else sum(p.price for p in positions if p.key not in excluded)
     best = None
     for combo in product(*[range(len(t)) for t in tables]):
         proceeds = st = lt = 0
         for t, i in zip(tables, combo):
             a, b, c = t[i]
             proceeds += a; st += b; lt += c
-        if proceeds < W:
+        if proceeds < W or proceeds > W + cap:
             continue
         if max_positions is not None and sum(1 for i in combo if i > 0) > max_positions:
             continue

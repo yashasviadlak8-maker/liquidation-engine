@@ -30,7 +30,7 @@ class SolverResult:
 
 
 def solve(positions, W, sale_date, profile, rules, time_limit=30.0, workers=8,
-          excluded=frozenset(), max_positions=None) -> SolverResult:
+          excluded=frozenset(), max_positions=None, max_overshoot=None) -> SolverResult:
     total = sum(p.price * p.total_qty for p in positions if p.key not in excluded)
     if W > total:
         raise ValueError("withdrawal exceeds portfolio value")
@@ -115,6 +115,9 @@ def solve(positions, W, sale_date, profile, rules, time_limit=30.0, workers=8,
 
     proceeds = sum(proc_terms)
     m.Add(proceeds >= W)
+    # Raise what was asked for: overshoot only by whole-share rounding (default: one share per position).
+    cap = max_overshoot if max_overshoot is not None else sum(p.price for p in positions if p.key not in excluded)
+    m.Add(proceeds <= W + cap)
 
     # Lexicographic objective in two stages (a single weighted objective overflows int64
     # on large portfolios): 1) minimise tax, 2) with tax fixed, minimise proceeds.

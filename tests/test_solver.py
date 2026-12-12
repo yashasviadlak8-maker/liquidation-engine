@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 from engine.baselines import greedy_tax_aware, pro_rata
 from engine.bruteforce import brute_force
-from engine.instances import generate_portfolio
+from engine.instances import generate_portfolio, generate_profile
 from engine.plan import evaluate_plan
 from engine.solver import solve
 from engine.tax import TaxProfile
@@ -74,3 +74,13 @@ def test_constraints_match_brute_force(rules, seed):
     assert (r.tax, r.positions_sold, r.proceeds) == (bf.tax, bf.positions_sold, bf.proceeds)
     assert all(r.quantities[e] == 0 for e in excluded)
     assert k is None or sum(1 for v in r.quantities.values() if v > 0) <= k
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_cash_raised_close_to_request(rules, seed):
+    """The plan raises what was asked for: overshoot is at most whole-share rounding (one share per position)."""
+    pos = generate_portfolio(seed, n_positions=4, lots_per_position=3)
+    prof = generate_profile(seed)
+    W = int(sum(p.price * p.total_qty for p in pos) * 0.4)
+    r = solve(pos, W, SALE, prof, rules, time_limit=10, workers=2)
+    assert W <= r.proceeds <= W + sum(p.price for p in pos)
